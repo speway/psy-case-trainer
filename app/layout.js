@@ -1,4 +1,13 @@
+import { Manrope, Lora, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+
+const sans = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-sans" });
+const serif = Lora({
+  subsets: ["latin", "cyrillic"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+});
+const mono = JetBrains_Mono({ subsets: ["latin", "cyrillic"], variable: "--font-mono" });
 
 export const metadata = {
   metadataBase: new URL("https://psy-case-trainer.vercel.app"),
@@ -49,11 +58,7 @@ export const metadata = {
   },
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
   },
 };
 
@@ -67,7 +72,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ru">
+    <html lang="ru" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

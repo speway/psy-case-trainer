@@ -1,0 +1,265 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 2%;
+  align-items: center;
+  padding: clamp(44px, 5vw, 78px) 0;
+}
+.hero-copy h1 {
+  font-size: clamp(48px, 6.55vw, 90px);
+  font-weight: 780;
+  letter-spacing: -0.052em;
+  line-height: 1.04;
+  margin: 22px 0 26px;
+}
+.hero-copy em {
+  display: block;
+  font: italic 500 1.05em/1.06 var(--serif);
+  letter-spacing: -0.04em;
+  color: var(--green);
+}
+.lead {
+  font-size: clamp(17px, 1.35vw, 20px);
+  max-width: 49ch;
+  line-height: 1.62;
+}
+.hero .actions {
+  margin-top: 32px;
+  gap: 30px;
+}
+.hero .primary-button {
+  min-height: 54px;
+  background: var(--terracotta);
+  padding-inline: 26px;
+  gap: 22px;
+  font-size: 16px;
+}
+.hero .link {
+  color: var(--ink);
+  font-size: 15px;
+}
+.frontispiece {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.continue {
+  background: var(--sage);
+  border-radius: 14px;
+  padding: 24px var(--gap);
+  margin-bottom: 36px;
+}
+.continue h2 {
+  font-size: 22px;
+  margin-top: 6px;
+}
+.continue button {
+  flex: none;
+}
+.tracks {
+  padding-block: 30px;
+  border-block: 1px solid var(--line);
+}
+.tracks > .row {
+  margin-bottom: 22px;
+}
+.section-hub,
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.track {
+  display: block;
+  background: var(--ink);
+  color: var(--surface);
+  text-align: left;
+  padding: 26px 32px 34px;
+  border-radius: 16px;
+}
+.track.clin {
+  background: #e8dfd2;
+  color: var(--ink);
+}
+.track.org .tag {
+  background: #ffffff1a;
+  color: #e1efe6;
+}
+.track.clin .tag {
+  background: #f8f2eb;
+  color: var(--red);
+}
+.track-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28%;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.track b {
+  display: block;
+  font-size: clamp(24px, 2.15vw, 32px);
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+  margin-bottom: 14px;
+}
+.track-body span span {
+  font-weight: 500;
+  line-height: 1.6;
+  font-size: 15px;
+  color: #d6ded9;
+}
+.track.clin .track-body span span {
+  color: #384a43;
+}
+.track-body svg {
+  width: 100%;
+  color: #a6c4af;
+}
+.track.clin .track-body svg {
+  color: #ab4633;
+}
+.track .row > svg,
+.home-links button > svg:last-child {
+  transition: transform 0.22s;
+}
+.home-links {
+  margin-top: 28px;
+}
+.home-links button {
+  gap: 20px;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 10px 22px;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 15px;
+}
+.home-links b {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.home-links svg:last-child {
+  margin-left: auto;
+}
+@media (hover: hover) {
+  .track.org:hover {
+    background: #18392e;
+  }
+  .track.clin:hover {
+    background: #e3d4c2;
+  }
+  .track:hover .row > svg {
+    transform: translate(3px, -3px);
+  }
+  .home-links button:hover > svg:last-child {
+    transform: translateX(5px);
+  }
+  .hero .primary-button:hover {
+    background: var(--red);
+  }
+}
+@media (max-width: 1000px) {
+  .hero .actions {
+    gap: 18px;
+  }
+  .hero .primary-button {
+    padding-inline: 17px;
+    font-size: 15px;
+    gap: 12px;
+  }
+  .track {
+    padding: 22px;
+  }
+  .track-body {
+    grid-template-columns: 1fr;
+  }
+  .track-body svg {
+    width: 80px;
+    justify-self: end;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 40px 0 18px;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 11.45vw, 72px);
+    margin: 16px 0 18px;
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .hero .actions {
+    margin-top: 22px;
+    gap: 16px;
+  }
+  .hero .primary-button {
+    min-height: 48px;
+    font-size: 14px;
+  }
+  .hero .link {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .frontispiece {
+    max-width: min(90%, 370px);
+    margin: auto;
+  }
+  .section-hub,
+  .home-links {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .track {
+    position: relative;
+    padding: 24px;
+  }
+  .track-body svg {
+    position: absolute;
+    right: 60px;
+    top: 8px;
+    width: 68px;
+  }
+  .track-body {
+    margin-top: 26px;
+  }
+  .home-links button {
+    padding: 10px 0;
+    gap: 14px;
+  }
+  .tracks {
+    padding-block: 22px;
+  }
+  .tracks > .row {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tracks .link {
+    flex: none;
+    gap: 6px;
+  }
+  .tracks .link svg {
+    display: none;
+  }
+  .continue {
+    align-items: start;
+    flex-direction: column;
+    margin-bottom: 22px;
+  }
+}
+@media (max-width: 375px) {
+  .hero .primary-button {
+    padding-inline: 13px;
+  }
+  .hero .actions {
+    gap: 12px;
+  }
+  .hero .link {
+    font-size: 13px;
+  }
+}
