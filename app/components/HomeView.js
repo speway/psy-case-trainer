@@ -1,117 +1,70 @@
-import { cases } from "../data/cases";
-import { sources } from "../data/sources";
-import { orgCount, clinCount, caseCount, amount } from "../lib/catalog";
-import Icon from "./Icons";
-import Frontispiece, { DirectionArt } from "./Frontispiece";
-
-const tracks = [
+import Frontispiece from "./Frontispiece";
+const entries = [
   [
-    "org",
-    "Организационная психология",
-    orgCount,
-    "Управление изменениями, выгорание, культура команды и оценка лидеров.",
+    "03 мин",
+    "Быстрая разминка",
+    "За 30 секунд выберите первый фокус или найдите две ловушки в короткой ситуации.",
+    "warmup",
+    "Начать разминку",
   ],
   [
-    "clin",
-    "Клиническое консультирование",
-    clinCount,
-    "Кризисная помощь, оценка рисков, этика и границы консультирования.",
+    "20 мин",
+    "Полный разбор кейса",
+    "Решайте по одному вопросу за раз. Досье всегда рядом, а ответы сохраняются автоматически.",
+    "catalog",
+    "Выбрать кейс",
+  ],
+  [
+    "Справочник",
+    "База ловушек и конструктор",
+    "Повторите ориентиры супервизора или соберите свой кейс для семинара.",
+    "knowledge",
+    "База ловушек",
   ],
 ];
-
-export default function HomeView({ go, showDirection, openCase, resume, progress, drafts }) {
+export default function HomeView({ cases, drafts, resume, go, showDirection }) {
   const latest = cases
     .filter((c) => drafts[c.id])
-    .sort((a, b) => (drafts[b.id].savedAt || 0) - (drafts[a.id].savedAt || 0))[0];
-  const next =
-    cases.find((c) => !progress.best.has(c.id)) ?? cases.find((c) => !progress.passed.has(c.id));
-  const ongoing = latest || progress.best.size > 0;
+    .sort((a, b) => drafts[b.id].savedAt - drafts[a.id].savedAt)[0];
   return (
     <>
       <section className="hero">
         <div className="hero-copy">
-          <p className="kicker">Практикум решения кейсов</p>
+          <span className="kicker">Практикум по психологии · {cases.length} кейсов</span>
           <h1>
-            Тренажёр для <em>психологов</em>
+            Разбор кейсов <em>в своём темпе</em>
           </h1>
-          <p className="lead">
-            Разбирайте ситуации из практики, формулируйте гипотезы и сравнивайте свои решения с
-            экспертным разбором.
-          </p>
-          <div className="actions">
-            <button className="primary-button" onClick={() => showDirection("all")}>
-              Выбрать кейс <Icon name="arrow" />
+          <p className="lead">Сколько времени у вас есть сегодня?</p>
+          {latest && (
+            <button className="panel resume" onClick={() => resume(latest)}>
+              Продолжить · Шаг {drafts[latest.id].currentStep + 1} →<br />
+              {latest.title}
             </button>
-            <button className="link" onClick={() => go("guide")}>
-              <Icon name="book" />С чего начать
-            </button>
-          </div>
+          )}
         </div>
         <Frontispiece />
       </section>
-      {ongoing && (
-        <section className="continue row">
-          <div>
-            <p className="meta">
-              {latest
-                ? "Последний черновик"
-                : "Пройдено " + progress.passed.size + " из " + cases.length}
-            </p>
-            <h2>
-              {latest?.title ?? (next ? "Следующий кейс — " + next.title : "Все кейсы пройдены")}
-            </h2>
-          </div>
-          <button
-            className="primary-button"
-            onClick={() => (latest ? resume(latest) : next ? openCase(next) : go("profile"))}
-          >
-            {latest ? "Продолжить черновик" : next ? "Открыть кейс" : "Открыть профиль"}{" "}
-            <Icon name="arrow" />
-          </button>
-        </section>
-      )}
-      <section className="tracks">
-        <div className="row">
-          <h2>Направления практики</h2>
-          <button className="link" onClick={() => showDirection("all")}>
-            Все кейсы <span className="badge">{cases.length}</span>
-            <Icon name="arrow" />
-          </button>
-        </div>
-        <div className="section-hub">
-          {tracks.map(([id, title, count, desc]) => (
-            <button key={id} className={"track " + id} onClick={() => showDirection(id)}>
-              <span className="row">
-                <span className="tag">{caseCount(count)}</span>
-                <Icon name="external" size={24} />
-              </span>
-              <span className="track-body">
-                <span>
-                  <b>{title}</b>
-                  <span>{desc}</span>
-                </span>
-                <DirectionArt org={id === "org"} />
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="home-links" aria-label="Учебные материалы">
-        <button onClick={() => go("guide")}>
-          <Icon name="compass" size={28} />
-          <span>
-            <b>Метод КАРТА</b>Пять шагов для разбора ситуации
-          </span>
-          <Icon name="arrow" />
-        </button>
-        <button onClick={() => go("sources")}>
-          <Icon name="book" size={28} />
-          <span>
-            <b>Источники и стандарты</b>
-            {amount(sources.length, "документ", "документа", "документов")} в реестре
-          </span>
-          <Icon name="arrow" />
-        </button>
+      <section className="entries">
+        {entries.map(([time, title, body, target, label]) => (
+          <article className="panel stack" key={target}>
+            <span className="kicker">{time}</span>
+            <h2>{title}</h2>
+            <p>{body}</p>
+            <div className="actions">
+              <button
+                className="link"
+                onClick={() => (target === "catalog" ? showDirection("all") : go(target))}
+              >
+                {label} →
+              </button>
+              {target === "knowledge" && (
+                <button className="link" onClick={() => go("studio")}>
+                  Конструктор →
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
       </section>
     </>
   );

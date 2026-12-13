@@ -13,7 +13,7 @@
 }
 .points b {
   font: 600 clamp(48px, 7vw, 94px)/1 var(--serif);
-  color: var(--surface);
+  color: inherit;
 }
 .result .panel:not(aside),
 .notes,
@@ -67,9 +67,7 @@
   background: var(--surface);
   padding: 14px 18px;
 }
-.comparison details[open] summary {
-  border-bottom: 1px solid var(--line);
-}
+
 .result-actions {
   display: grid;
   gap: 8px;

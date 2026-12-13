@@ -38,6 +38,12 @@ export default function CaseIntroView({ item, draft, start, go }) {
           <Facts item={item} />
           <section className="panel">
             <h2>Методические ориентиры</h2>
+            {item.custom && (
+              <p>
+                Баллы показывают только полноту текста. Содержание вы проверите сами по критериям
+                автора.
+              </p>
+            )}
             <Guidance item={item} />
           </section>
           <SourceLinks item={item} />

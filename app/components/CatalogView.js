@@ -1,16 +1,25 @@
-import { cases } from "../data/cases";
 import { defaultFilters, directionOf, directions, matches } from "../lib/catalog";
 import { Search, Options, Listing, Tags, CaseLabel } from "./Shared";
 import Icon from "./Icons";
 
 const statuses = { all: "Все", new: "Новые", draft: "С черновиком", passed: "Пройдены" };
 
-export default function CatalogView({ filters, setFilters, progress, drafts, openCase, go }) {
+export default function CatalogView({
+  cases,
+  filters,
+  setFilters,
+  progress,
+  drafts,
+  openCase,
+  go,
+}) {
   const { query, category, direction, status } = filters;
   const update = (patch) => setFilters({ ...filters, ...patch });
   const pool = cases.filter((c) => direction === "all" || directionOf(c) === direction);
   const categories = [...new Set(pool.map((c) => c.category))];
   const list = pool.filter((c) => {
+    if (filters.source && !c.custom && filters.source === "custom") return false;
+    if (filters.source === "builtin" && c.custom) return false;
     if (category && c.category !== category) return false;
     if (status === "new" && (progress.best.has(c.id) || drafts[c.id])) return false;
     if (status === "draft" && !drafts[c.id]) return false;
@@ -30,6 +39,18 @@ export default function CatalogView({ filters, setFilters, progress, drafts, ope
       </div>
       <div className="filters">
         <div className="row">
+          <label className="topic">
+            <select
+              aria-label="Источник"
+              value={filters.source || ""}
+              onChange={(e) => update({ source: e.target.value })}
+            >
+              <option value="">Все источники</option>
+              <option value="builtin">Встроенные</option>
+              <option value="custom">Свои</option>
+            </select>
+            <Icon name="down" />
+          </label>
           <Search
             value={query}
             onChange={(query) => update({ query })}
@@ -65,11 +86,12 @@ export default function CatalogView({ filters, setFilters, progress, drafts, ope
       </div>
       <div className="row listing">
         <Listing count={list.length} total={cases.length} reset={reset} />
-        {!!list.length && (query || category || direction !== "all" || status !== "all") && (
-          <button className="link" onClick={reset}>
-            Сбросить фильтры <Icon name="close" size={16} />
-          </button>
-        )}
+        {!!list.length &&
+          (filters.source || query || category || direction !== "all" || status !== "all") && (
+            <button className="link" onClick={reset}>
+              Сбросить фильтры <Icon name="close" size={16} />
+            </button>
+          )}
       </div>
       <div className="cards">
         {list.map((c) => {
@@ -92,7 +114,12 @@ export default function CatalogView({ filters, setFilters, progress, drafts, ope
                   )}
                   {best !== undefined ? (
                     <span>
-                      {progress.passed.has(c.id) ? "Пройден" : "Лучшая попытка"} · {best}/100
+                      {c.custom
+                        ? "Полнота"
+                        : progress.passed.has(c.id)
+                          ? "Пройден"
+                          : "Лучшая попытка"}{" "}
+                      · {best}/100
                     </span>
                   ) : (
                     !draft && "Новый"

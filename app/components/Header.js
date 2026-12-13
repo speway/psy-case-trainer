@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "./Icons";
 
 const links = {
+  warmup: "Разминка",
+  studio: "Конструктор",
   catalog: "Кейсы",
   guide: "Как работать",
   knowledge: "База знаний",
@@ -15,7 +17,7 @@ export default function Header({ tab, go, solved, showAll }) {
   const active = ["case", "practice", "result"].includes(tab) ? "catalog" : tab;
   const practice = tab === "practice";
   useEffect(() => {
-    const wide = matchMedia("(min-width: 960px)");
+    const wide = matchMedia("(min-width: 1200px)");
     const close = () => drawer.current?.close();
     wide.addEventListener("change", close);
     return () => wide.removeEventListener("change", close);
@@ -68,6 +70,19 @@ export default function Header({ tab, go, solved, showAll }) {
           </b>
         </button>
         {nav}
+        <button
+          className="theme"
+          aria-label="Переключить светлую и тёмную тему"
+          onClick={() => {
+            const root = document.documentElement;
+            root.dataset.theme = root.dataset.theme === "supervision" ? "atelier" : "supervision";
+            try {
+              localStorage.setItem("psy-trainer-theme", root.dataset.theme);
+            } catch {}
+          }}
+        >
+          <span aria-hidden="true">◐</span>
+        </button>
         <button
           className="primary-button header-cta"
           onClick={() => (practice ? go("case") : showAll())}

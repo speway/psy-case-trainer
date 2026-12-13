@@ -1,0 +1,250 @@
+:root {
+  --surface: #faf9f5;
+  --border: #ddd9ce;
+  --line: var(--border);
+  --muted: #465953;
+  --on-primary: #fff;
+  color-scheme: light;
+}
+:root[data-theme="supervision"] {
+  color-scheme: dark;
+  --paper: #111615;
+  --surface: #19211f;
+  --border: #283531;
+  --ink: #eceae2;
+  --muted: #9fb3ac;
+  --green: #52a385;
+  --terracotta: #e56b55;
+  --red: #ff9480;
+  --sage: #263e35;
+  --on-primary: #08130f;
+}
+.dark,
+footer,
+.method-section {
+  background: #10201c;
+  color: #faf9f5;
+  border: 1px solid var(--border);
+}
+[data-theme="supervision"] :is(.dark, .method-section, footer) {
+  background: var(--surface);
+}
+[data-theme="supervision"] :is(.warning, .case-label.clin span) {
+  background: #42231e;
+  color: #ffb2a1;
+}
+::placeholder {
+  color: var(--muted);
+}
+::selection,
+.primary-button,
+.options [aria-pressed="true"] {
+  background: var(--green);
+  color: var(--on-primary);
+}
+.header-inner nav {
+  gap: clamp(12px, 1.35vw, 24px);
+}
+.theme {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
+}
+@media (max-width: 1199px) {
+  .header-inner nav {
+    display: none;
+  }
+  .menu-toggle {
+    display: flex;
+    min-width: 40px;
+    min-height: 44px;
+  }
+  .header-cta {
+    margin-left: auto;
+  }
+}
+@media (max-width: 360px) {
+  .brand b {
+    display: none;
+  }
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.stack > p + p {
+  margin-top: 0;
+}
+.desk {
+  max-width: 780px;
+  margin: auto;
+  padding: 44px 0;
+}
+.desk h1 {
+  font-size: clamp(32px, 4vw, 52px);
+}
+.desk :is(input, select, textarea),
+.choice,
+.studio-status {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.desk :is(input, select, textarea) {
+  margin-top: 5px;
+}
+.desk textarea,
+.review textarea {
+  min-height: 90px;
+}
+.studio-status {
+  position: sticky;
+  bottom: 12px;
+}
+.choice {
+  text-align: left;
+  font-size: 16px;
+  font-weight: 550;
+}
+.choice:disabled {
+  opacity: 1;
+}
+.feedback,
+.choice[aria-pressed="true"],
+.signals .hit {
+  background: var(--sage);
+  color: var(--ink);
+}
+.feedback {
+  padding: 20px;
+  border-radius: 12px;
+}
+.panel,
+.empty {
+  border: 1px solid var(--border);
+}
+.knowledge article {
+  gap: 14px;
+}
+.knowledge .options,
+.desk .options,
+.completion,
+.exports {
+  flex-wrap: wrap;
+}
+.practice {
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  gap: var(--gap);
+}
+.workspace {
+  min-width: 0;
+  width: 100%;
+}
+.steps {
+  display: flex;
+  gap: 6px;
+}
+.steps li {
+  flex: 1;
+}
+.steps button {
+  justify-content: center;
+  background: var(--surface);
+}
+.steps button[aria-current] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.steps b {
+  display: none;
+}
+details,
+.hint {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+details > summary,
+button[aria-expanded] {
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+}
+details[open] > summary {
+  margin-bottom: 12px;
+}
+input[type="checkbox"] {
+  accent-color: var(--green);
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+.review {
+  margin: 22px 0;
+}
+.signals {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.signals span {
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 14px;
+}
+:is(.entries article, .case-card, .choice:enabled, .resume):hover {
+  border-color: var(--green);
+}
+body :is(button:not(:disabled), a):hover,
+.options button[aria-pressed="false"]:hover {
+  background: var(--sage);
+  color: var(--ink);
+}
+body :is(.primary-button, .choice, .options button, .steps button):not(:disabled):hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+body button[aria-expanded]:hover {
+  background: transparent;
+  color: var(--ink);
+}
+.protocol {
+  display: none;
+}
+@media print {
+  body:has(.protocol) {
+    background: white;
+    color: black;
+  }
+  body:has(.protocol)
+    :is(header, footer, .result-hero, .result > div, .result-actions button, .toast) {
+    display: none;
+  }
+  body:has(.protocol) :is(main, .result, .result-actions, .exports, .protocol) {
+    display: block;
+    position: static;
+    width: 100%;
+    background: white;
+    color: black;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .protocol {
+    font:
+      12pt/1.5 Georgia,
+      serif;
+    white-space: pre-wrap;
+  }
+}

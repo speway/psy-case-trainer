@@ -113,11 +113,15 @@ export function Guidance({ item, compact = false }) {
         Логика рассуждения
       </h3>
       <p>{bm.logic}</p>
-      <h3>
-        <Icon name="warning" />
-        Чего избегать
-      </h3>
-      <p>{bm.avoid}</p>
+      {!compact && (
+        <>
+          <h3>
+            <Icon name="warning" />
+            Чего избегать
+          </h3>
+          <p>{bm.avoid}</p>
+        </>
+      )}
       <h3>
         <Icon name="book" />
         Ключевые понятия
@@ -140,7 +144,7 @@ export function Guidance({ item, compact = false }) {
       <p>{bm.focus}</p>
       {compact ? (
         <details>
-          <summary>Логика разбора и типичные ошибки</summary>
+          <summary>Логика разбора и понятия</summary>
           {content}
         </details>
       ) : (
@@ -156,9 +160,11 @@ export function Scores({ dimensions, averages = false }) {
         <div key={i}>
           <div className="row">
             <span>{d.name}</span>
-            <b>{averages ? d.percent + "%" : d.score + " / " + d.max}</b>
+            <b>
+              {averages ? (d.percent == null ? "—" : d.percent + "%") : d.score + " / " + d.max}
+            </b>
           </div>
-          <progress aria-label={d.name} max="100" value={d.percent} />
+          <progress aria-label={d.name} max="100" value={d.percent ?? 0} />
         </div>
       ))}
     </div>

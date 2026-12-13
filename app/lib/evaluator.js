@@ -9,7 +9,14 @@ export function evaluate(currentCase, answers) {
       });
     }
     const ratio =
-      q.signals && q.signals.length > 0 ? matched / q.signals.length : ans.length >= 100 ? 1 : 0.5;
+      q.signals && q.signals.length > 0
+        ? matched / q.signals.length
+        : q.checklist?.length
+          ? Math.min(1, ans.length / 100) * 0.8 +
+            (ans.split(/[.!?;\n]+/).filter((s) => s.trim().length >= 10).length >= 2 ? 0.2 : 0)
+          : ans.length >= 100
+            ? 1
+            : 0.5;
     return {
       dimension: q.dimension || q.short || `Вопрос ${idx + 1}`,
       score: ans ? Math.round(ratio * q.max) : 0,

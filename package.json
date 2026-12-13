@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "build:vercel": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test tests/trainer-core.test.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
@@ -15,5 +16,6 @@
     "next": "16.2.6",
     "react": "19.2.0",
     "react-dom": "19.2.0"
-  }
+  },
+  "type": "module"
 }

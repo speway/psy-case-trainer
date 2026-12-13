@@ -20,7 +20,7 @@ export default function Frontispiece() {
           <path d="M0 0V5" stroke="#173a30" strokeWidth="1.7" />
         </pattern>
       </defs>
-      <g stroke="#2f6250" strokeWidth=".9">
+      <g stroke="var(--green)" strokeWidth=".9">
         <circle cx="320" cy="219" r="205" strokeDasharray="3 5" />
         <circle cx="320" cy="219" r="185" opacity=".6" />
         <path d="M9 407H631M320 2V448M12 164H628M72 48H568" opacity=".5" />
@@ -47,7 +47,7 @@ export default function Frontispiece() {
             />
           ))}
         </g>
-        <use href="#portrait" stroke="#2f6250" strokeWidth="1.5" />
+        <use href="#portrait" stroke="var(--green)" strokeWidth="1.5" />
       </g>
       <g stroke="var(--paper)" strokeWidth="1.5">
         <circle cx="320" cy="164" r="17" />
@@ -55,7 +55,7 @@ export default function Frontispiece() {
       </g>
       <circle cx="320" cy="164" r="4" fill="var(--paper)" />
       <circle cx="320" cy="407" r="5" fill="var(--terracotta)" />
-      <path stroke="#2f6250" d="M103 422h90m254 0h90" />
+      <path stroke="var(--green)" d="M103 422h90m254 0h90" />
     </svg>
   );
 }

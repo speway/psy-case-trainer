@@ -1,4 +1,5 @@
-import { cases } from "../data/cases";
+import { benchmarks } from "../data/benchmarks";
+import { supervision } from "../lib/customCases";
 import Icon from "./Icons";
 import { Guidance, Scores, SourceLinks } from "./Shared";
 import ExportActions from "./ExportActions";
@@ -16,7 +17,16 @@ function Notes({ title, lines }) {
   );
 }
 
-export default function ResultView({ item, result, revise, openCase, go, notify }) {
+export default function ResultView({
+  cases,
+  annotate,
+  item,
+  result,
+  revise,
+  openCase,
+  go,
+  notify,
+}) {
   if (!result)
     return (
       <div className="empty">
@@ -28,15 +38,20 @@ export default function ResultView({ item, result, revise, openCase, go, notify 
       </div>
     );
   const next = cases[cases.indexOf(item) + 1];
+  const checked = result.checklistChecked || [];
+  const criteria = supervision(item, benchmarks[item.id] || item);
   const flags = result.criticalFlags;
   return (
     <>
       <section className="result-hero dark row">
         <div>
           <p className="meta">
-            Кейс {item.index} · {result.date}
+            Кейс {item.index} · {result.date}{" "}
+            {result.blindMode && <span className="tag">Экзамен</span>}
           </p>
-          <h1>{result.passed ? "Кейс пройден" : "Нужна доработка"}</h1>
+          <h1>
+            {item.custom ? "Полнота ответа" : result.passed ? "Кейс пройден" : "Нужна доработка"}
+          </h1>
           <p>{item.title}</p>
         </div>
         <div className="points">
@@ -45,10 +60,66 @@ export default function ResultView({ item, result, revise, openCase, go, notify 
       </section>
       <div className="columns result">
         <div>
-          <p>
-            Для зачёта нужны минимум 65 баллов и выполнение всех критических условий. Автопроверка
-            ищет ключевые выражения и может упустить смысл ответа.
-          </p>
+          {item.custom ? (
+            <p>Предварительная оценка объёма и структуры. Содержание проверьте самостоятельно.</p>
+          ) : (
+            <p>
+              Для зачёта нужны минимум 65 баллов и выполнение всех критических условий. Автопроверка
+              ищет ключевые выражения и может упустить смысл ответа.
+            </p>
+          )}
+          <section className="panel stack review">
+            <h2>Чек-лист самосупервизора</h2>
+            {result.triageTags?.length > 0 && <p>Триаж · {result.triageTags.join(", ")}</p>}
+            {criteria.map((line, i) => (
+              <label key={i}>
+                <input
+                  type="checkbox"
+                  checked={checked.includes(i)}
+                  onChange={(e) =>
+                    annotate(result.id, {
+                      checklistChecked: e.target.checked
+                        ? [...checked, i]
+                        : checked.filter((n) => n !== i),
+                    })
+                  }
+                />{" "}
+                {line}
+              </label>
+            ))}
+            <label>
+              Личный вывод (1–2 строки)
+              <textarea
+                maxLength={400}
+                rows={2}
+                value={result.selfReflection || ""}
+                onChange={(e) => annotate(result.id, { selfReflection: e.target.value })}
+              />
+            </label>
+            <small>Отметки и вывод сохраняются отдельно и не меняют баллы.</small>
+          </section>
+          {!item.custom && (
+            <section className="panel stack review">
+              <h2>Что распознала автопроверка</h2>
+              <small>✓ Найдено　− Не найдено · показаны фрагменты поисковых шаблонов</small>
+              {item.questions.map((q, i) => (
+                <div key={i}>
+                  <h3>{q.short}</h3>
+                  <div className="signals">
+                    {q.signals?.map((s, j) => {
+                      const found = s.test(result.answers[i].toLowerCase());
+                      return (
+                        <span key={j} className={found ? "hit" : ""}>
+                          {found ? "✓ " : "− "}
+                          {s.source.replace(/\.\{0,\d+\}/g, "…").replaceAll("|", " / ")}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
           {!!flags.length && (
             <div className="warning">
               <Icon name="warning" />
@@ -59,13 +130,15 @@ export default function ResultView({ item, result, revise, openCase, go, notify 
             <h2>Баллы по критериям</h2>
             <Scores dimensions={result.dimensions} />
           </div>
-          <div className="notes">
-            <Notes
-              title="Сильные стороны"
-              lines={result.score ? result.strengths : ["Пока нет отмеченных элементов ответа."]}
-            />
-            <Notes title="Зоны роста" lines={result.gaps} />
-          </div>
+          {!item.custom && (
+            <div className="notes">
+              <Notes
+                title="Сильные стороны"
+                lines={result.score ? result.strengths : ["Пока нет отмеченных элементов ответа."]}
+              />
+              <Notes title="Зоны роста" lines={result.gaps} />
+            </div>
+          )}
           <section className="expert">
             <h2>Экспертный разбор</h2>
             <div className="comparison">

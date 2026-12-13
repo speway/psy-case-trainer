@@ -3,6 +3,7 @@
 @import "./styles/practice.css";
 @import "./styles/learning.css";
 
+@import "./styles/atelier.css";
 @layer base {
   :root {
     --paper: #f2f0e9;

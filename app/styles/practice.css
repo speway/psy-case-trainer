@@ -82,12 +82,10 @@
   color: var(--ink);
   border-color: transparent;
 }
-.tools,
 .exports {
   display: flex;
   gap: 6px;
 }
-.tools button,
 .exports button {
   flex: 1 0 auto;
   min-height: 44px;
@@ -95,38 +93,9 @@
   border-radius: 8px;
   font-size: 13px;
 }
-.tools button {
-  border: 1px solid var(--border);
-}
-.tools [aria-expanded="true"] {
-  background: var(--green);
-  border-color: var(--green);
-  color: white;
-}
 .exports {
   margin-top: 8px;
   color: var(--green);
-}
-.context {
-  max-height: 36dvh;
-  overflow: auto;
-  margin: 14px 0;
-  padding: 0 8px 0 2px;
-}
-.context .facts {
-  margin-top: 0;
-}
-.context b {
-  display: block;
-  color: var(--ink);
-}
-.context p,
-.context blockquote {
-  font-size: 15px;
-  margin: 0 0 12px;
-}
-.context blockquote {
-  padding: 8px 12px;
 }
 .workspace {
   padding: 12px 0;
@@ -201,24 +170,7 @@ textarea {
 .workspace > .exports {
   display: none;
 }
-@media (min-width: 901px) {
-  .sidebar:has(.context:not([hidden])) .steps {
-    display: flex;
-    gap: 5px;
-  }
-  .sidebar:has(.context:not([hidden])) .steps b {
-    display: none;
-  }
-  .sidebar:has(.context:not([hidden])) .steps button {
-    gap: 2px;
-    padding: 4px;
-    justify-content: center;
-  }
-  .sidebar:has(.context:not([hidden])) .steps li {
-    flex: 1;
-  }
-}
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
   .practice {
     display: block;
     padding-top: 12px;

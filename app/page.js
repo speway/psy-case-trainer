@@ -6,6 +6,9 @@ import { defaultFilters, summarize } from "./lib/catalog";
 import { evaluate } from "./lib/evaluator";
 import useProgress, { validAnswers } from "./lib/useProgress";
 import useRoute from "./lib/useRoute";
+import useCustomCases from "./lib/useCustomCases";
+import StudioView from "./components/StudioView";
+import WarmupView from "./components/WarmupView";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HomeView from "./components/HomeView";
@@ -21,7 +24,10 @@ import GuideView from "./components/GuideView";
 export default function Page() {
   const [route, go] = useRoute();
   const { tab, caseId, attemptId } = route;
-  const { attempts, drafts, record, saveDraft, clear, ready, storageError } = useProgress();
+  const studio = useCustomCases();
+  const bank = studio.bank;
+  const { annotate, attempts, drafts, record, saveDraft, clear, ready, storageError } =
+    useProgress(bank);
   const progress = useMemo(() => summarize(attempts), [attempts]);
   const [filters, setFilters] = useState(defaultFilters);
   const [toast, notify] = useState("");
@@ -41,9 +47,10 @@ export default function Page() {
       a.gaps,
   );
   const item =
-    cases.find((c) => c.id === (caseId ?? (tab === "result" ? report?.caseId : null))) ?? cases[0];
+    bank.find((c) => c.id === (caseId ?? (tab === "result" ? report?.caseId : null))) ?? cases[0];
   const draft = drafts[item.id];
-  const result = validAnswers(item, report?.answers) ? report : null;
+  const missingCase = caseId && item.id !== caseId && ["practice", "case", "result"].includes(tab);
+  const result = report?.caseId === item.id && validAnswers(item, report?.answers) ? report : null;
 
   function openCase(c) {
     go("case", { caseId: c.id });
@@ -55,9 +62,9 @@ export default function Page() {
   function start(c, resume = true) {
     go("practice", { caseId: c.id, startedAt: Date.now(), fresh: !resume });
   }
-  function submit(answers) {
+  function submit(answers, options) {
     const entry = evaluate(item, answers);
-    record(entry);
+    record({ ...entry, ...options });
     go("result", { caseId: item.id, attemptId: entry.id });
   }
   function initialWork() {
@@ -85,23 +92,39 @@ export default function Page() {
             Не удалось сохранить или загрузить прогресс в браузере. Скачайте ответы перед выходом.
           </p>
         )}
+        {studio.error && <p role="alert">Не удалось прочитать свои кейсы.</p>}
+        {tab === "studio" && <StudioView {...studio} openCase={openCase} />}
+        {tab === "warmup" && <WarmupView bank={bank} openCase={openCase} />}
         {tab === "home" && (
-          <HomeView {...{ go, showDirection, openCase, progress, drafts }} resume={start} />
+          <HomeView
+            cases={bank}
+            {...{ go, showDirection, openCase, progress, drafts }}
+            resume={start}
+          />
         )}
         {tab === "catalog" && (
-          <CatalogView {...{ filters, setFilters, progress, drafts, openCase, go }} />
+          <CatalogView cases={bank} {...{ filters, setFilters, progress, drafts, openCase, go }} />
         )}
-        {tab === "case" && <CaseIntroView {...{ item, draft, start, go }} />}
-        {tab === "practice" && ready && (
+        {missingCase && ready && (
+          <p>Кейс недоступен. Проверьте адрес или импортируйте пакет в конструкторе.</p>
+        )}
+        {!missingCase && tab === "case" && <CaseIntroView {...{ item, draft, start, go }} />}
+        {!missingCase && tab === "practice" && ready && (
           <PracticeView
             key={item.id}
             initial={initialWork()}
             {...{ item, saveDraft, submit, notify, storageError }}
           />
         )}
-        {tab === "result" && <ResultView {...{ item, result, revise, openCase, go, notify }} />}
+        {!missingCase && tab === "result" && (
+          <ResultView
+            cases={bank}
+            annotate={annotate}
+            {...{ item, result, revise, openCase, go, notify }}
+          />
+        )}
         {tab === "profile" && (
-          <ProfileView {...{ attempts, go, clear, notify }} solved={progress.passed.size} />
+          <ProfileView cases={bank} openCase={openCase} {...{ attempts, go, clear, notify }} />
         )}
         {tab === "guide" && <GuideView navigateTo={go} />}
         {tab === "knowledge" && <KnowledgeView {...{ openCase, go }} />}

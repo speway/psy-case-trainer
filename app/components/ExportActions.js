@@ -1,26 +1,43 @@
+import { supervision } from "../lib/customCases";
 import Icon from "./Icons";
 import { benchmarks } from "../data/benchmarks";
 
 function solution(item, answers, result) {
   const lines = [
-    "# Кейс " + item.index + ". " + item.title,
+    "# Супервизионный протокол",
+    "## Кейс " + item.index + ". " + item.title,
     item.direction + " · " + item.category + " · " + item.level + " · " + item.time,
     item.summary,
   ];
   if (result) {
     lines.push(
-      "## " + (result.passed ? "Кейс пройден" : "Нужна доработка") + " · " + result.score + "/100",
+      "## " +
+        (item.custom ? "Полнота текста" : result.passed ? "Кейс пройден" : "Нужна доработка") +
+        " · " +
+        result.score +
+        "/100",
       result.date,
       result.dimensions.map((d) => "- " + d.name + " — " + d.score + "/" + d.max).join("\n"),
     );
     if (result.criticalFlags.length) lines.push("## Критические пропуски", ...result.criticalFlags);
-    lines.push("## Сильные стороны", ...result.strengths, "## Зоны роста", ...result.gaps);
+    if (!item.custom)
+      lines.push("## Сильные стороны", ...result.strengths, "## Зоны роста", ...result.gaps);
   }
   item.questions.forEach((q, i) =>
     lines.push("### " + (i + 1) + ". " + q.prompt, answers[i].trim() || "_Ответ не заполнен_"),
   );
   if (result) {
-    const bm = benchmarks[item.id];
+    const bm = benchmarks[item.id] || item;
+    lines.push(
+      result.blindMode ? "Экзамен" : "Практика",
+      ...(result.triageTags || []),
+      "## Самосупервизия",
+      supervision(item, bm)
+        .map((s, i) => "- [" + (result.checklistChecked?.includes(i) ? "x" : " ") + "] " + s)
+        .join("\n"),
+      "## Личный вывод",
+      result.selfReflection || "—",
+    );
     lines.push("## Экспертный разбор", bm.focus, bm.logic, "### Чего избегать", bm.avoid);
     item.model?.forEach((m) => lines.push("### " + m.title, m.body));
   }
@@ -48,6 +65,12 @@ export default function ExportActions({ item, answers, result, notify }) {
   }
   return (
     <div className="exports">
+      {result && (
+        <>
+          <button onClick={() => window.print()}>Печать</button>
+          <pre className="protocol">{solution(item, answers, result)}</pre>
+        </>
+      )}
       <button onClick={copy}>
         <Icon name="copy" size={16} />
         Скопировать

@@ -39,9 +39,9 @@ export function validAnswers(item, answers) {
   );
 }
 
-function readDrafts() {
+function readDrafts(bank) {
   const result = {};
-  for (const item of cases) {
+  for (const item of bank) {
     const draft = parse(draftKey(item.id));
     if (!validAnswers(item, draft?.answers)) continue;
     const step = Number.isInteger(draft.currentStep) ? draft.currentStep : 0;
@@ -53,7 +53,7 @@ function readDrafts() {
   return result;
 }
 
-export default function useProgress() {
+export default function useProgress(bank = cases) {
   const [attempts, setAttempts] = useState([]);
   const [drafts, setDrafts] = useState({});
   const [storageError, setStorageError] = useState(false);
@@ -63,7 +63,7 @@ export default function useProgress() {
     function sync() {
       try {
         setAttempts(readAttempts());
-        setDrafts(readDrafts());
+        setDrafts(readDrafts(bank));
       } catch {
         setStorageError(true);
       }
@@ -75,7 +75,7 @@ export default function useProgress() {
     }
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  }, [bank]);
 
   function saveDraft(id, draft) {
     setDrafts((prev) => {
@@ -112,5 +112,14 @@ export default function useProgress() {
       return false;
     }
   }
-  return { attempts, drafts, saveDraft, record, clear, storageError, ready };
+  function annotate(id, patch) {
+    const next = attempts.map((a) => (a.id === id ? { ...a, ...patch } : a));
+    setAttempts(next);
+    try {
+      localStorage.setItem(historyKey, JSON.stringify(next));
+    } catch {
+      setStorageError(true);
+    }
+  }
+  return { annotate, attempts, drafts, saveDraft, record, clear, storageError, ready };
 }

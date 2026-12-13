@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { kartaSteps } from "../lib/method";
 import { Facts } from "./Shared";
 import ExportActions from "./ExportActions";
 import Icon from "./Icons";
 
 const full = (text) => text.trim().length >= 40;
 
-function Timer() {
+function Timer({ auto }) {
   const [seconds, setSeconds] = useState(1500);
-  const [end, setEnd] = useState(null);
+  const [end, setEnd] = useState(() => (auto ? Date.now() + 1500000 : null));
   useEffect(() => {
     if (!end) return;
     const interval = setInterval(() => {
@@ -46,9 +45,19 @@ function Timer() {
 export default function PracticeView({ item, initial, saveDraft, submit, notify, storageError }) {
   const [answers, setAnswers] = useState(() => initial?.answers ?? item.questions.map(() => ""));
   const [step, setStep] = useState(initial?.currentStep ?? 0);
-  const [panel, setPanel] = useState(null);
+  const [blindMode, blind] = useState(initial?.blindMode ?? false);
+  const [triageTags, tag] = useState(initial?.triageTags ?? []);
   const [edited, setEdited] = useState(false);
-  const controls = useRef(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const media = matchMedia("(min-width:1024px)");
+    function sync() {
+      setWide(media.matches);
+    }
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   const heading = useRef(null);
   const question = item.questions[step];
   const done = answers.filter(full).length;
@@ -56,25 +65,13 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
   const hasText = answers.some((a) => a.trim());
   const missing = answers.flatMap((a, i) => (full(a) ? [] : [i]));
 
-  function persist(values, currentStep) {
+  function persist(values, currentStep, patch = {}) {
     const draft = values.some((a) => a.trim())
-      ? { answers: values, currentStep, savedAt: Date.now() }
+      ? { blindMode, triageTags, ...patch, answers: values, currentStep, savedAt: Date.now() }
       : null;
     saveDraft(item.id, draft);
     setEdited(true);
   }
-
-  useEffect(() => {
-    if (!panel) return;
-    function escape(e) {
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
-        controls.current.querySelector('[aria-expanded="true"]')?.focus();
-        setPanel(null);
-      }
-    }
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
-  }, [panel]);
 
   function move(i) {
     if (i !== step) {
@@ -93,11 +90,30 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
           <span className="meta">Кейс {item.index}</span>
           <h2>{item.title}</h2>
         </div>
+        <details open={wide}>
+          <summary>{wide ? "Досье кейса" : "Вводные кейса"}</summary>
+          {item.warning && <p className="warning">{item.warning}</p>}
+          <Facts item={item} />
+        </details>
+        {exportsBlock}
+      </aside>
+      <div className="workspace">
         <div className="row completion">
+          <label>
+            <input
+              type="checkbox"
+              checked={blindMode}
+              onChange={(e) => {
+                blind(e.target.checked);
+                if (hasText) persist(answers, step, { blindMode: e.target.checked });
+              }}
+            />{" "}
+            Режим слепого экзамена
+          </label>
           <b>
             Заполнено {done} из {answers.length}
           </b>
-          <Timer />
+          <Timer key={String(blindMode)} auto={blindMode} />
         </div>
         <progress max={answers.length} value={done} aria-label="Заполнено заданий" />
         <ol className="steps" aria-label="Задания">
@@ -116,50 +132,10 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
             </li>
           ))}
         </ol>
-        <div className="tools" ref={controls}>
-          <button
-            type="button"
-            className="context-panel-header"
-            aria-expanded={panel === "facts"}
-            aria-controls="context"
-            onClick={() => setPanel(panel === "facts" ? null : "facts")}
-          >
-            <Icon name="book" />
-            Факты кейса
-          </button>
-          <button
-            type="button"
-            aria-expanded={panel === "method"}
-            aria-controls="context"
-            onClick={() => setPanel(panel === "method" ? null : "method")}
-          >
-            <Icon name="compass" />
-            КАРТА
-          </button>
-        </div>
-        <div
-          id="context"
-          hidden={!panel}
-          className="context"
-          tabIndex={0}
-          role="region"
-          aria-label={panel === "facts" ? "Факты кейса" : "Метод КАРТА"}
-        >
-          {panel === "facts" && <Facts item={item} />}
-          {panel === "method" &&
-            kartaSteps.map((s) => (
-              <p key={s.title}>
-                <b>{s.title}</b>
-                {s.text}
-              </p>
-            ))}
-        </div>
-        {exportsBlock}
-      </aside>
-      <div className="workspace">
+
         <div className="row">
           <span className="kicker">
-            Задание {step + 1} из {answers.length}
+            Шаг {step + 1} из {answers.length}
           </span>
           <span className="tag">{question.max} б.</span>
         </div>
@@ -176,7 +152,7 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
           id="answer"
           value={answers[step]}
           rows={8}
-          placeholder={question.placeholder}
+          placeholder={blindMode ? undefined : question.placeholder}
           aria-describedby="answer-note"
           onChange={(e) => {
             const next = answers.slice();
@@ -194,10 +170,35 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
             </span>
           )}
         </div>
-        <div className="hint">
-          <b>Методический фокус</b>
-          <p>{question.hint}</p>
-        </div>
+        {!blindMode && (
+          <details key={step} className="hint">
+            <summary>Подсказка</summary>
+            <p>{question.hint || question.checklist?.join(" · ")}</p>
+          </details>
+        )}
+        {last && (
+          <section className="stack">
+            <b>Триаж красных флагов · по желанию</b>
+            <div className="actions">
+              {["Риск", "Конфиденциальность", "Границы роли"].map((t) => (
+                <label key={t}>
+                  <input
+                    type="checkbox"
+                    checked={triageTags.includes(t)}
+                    onChange={(e) => {
+                      const next = e.target.checked
+                        ? [...triageTags, t]
+                        : triageTags.filter((x) => x !== t);
+                      tag(next);
+                      if (hasText) persist(answers, step, { triageTags: next });
+                    }}
+                  />
+                  {t}
+                </label>
+              ))}
+            </div>
+          </section>
+        )}
         <div className="question-actions">
           {last && !!missing.length && (
             <div className="unfinished" role="status">
@@ -222,7 +223,7 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
             </button>
             <button
               className="primary-button"
-              onClick={() => (last ? submit(answers) : move(step + 1))}
+              onClick={() => (last ? submit(answers, { blindMode, triageTags }) : move(step + 1))}
             >
               {last ? "Проверить кейс" : "Далее"}
               <Icon name={last ? "check" : "arrow"} />

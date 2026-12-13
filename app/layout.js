@@ -64,7 +64,7 @@ export const metadata = {
 
 export const viewport = {
   themeColor: "#10201c",
-  colorScheme: "light",
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -72,7 +72,19 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ru" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html
+      suppressHydrationWarning
+      lang="ru"
+      className={`${sans.variable} ${serif.variable} ${mono.variable}`}
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{document.documentElement.dataset.theme=localStorage.getItem('psy-trainer-theme')==='supervision'?'supervision':'atelier'}catch{}",
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );
