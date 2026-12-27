@@ -31,7 +31,7 @@ export default function CatalogView({
   return (
     <>
       <div className="page-heading row">
-        <h1>Каталог кейсов</h1>
+        <div><span className="sector-eyebrow">Учебная практика</span><h1>Каталог кейсов</h1></div>
         <button className="link" onClick={() => go("guide")}>
           <Icon name="book" />
           Как работать с кейсом

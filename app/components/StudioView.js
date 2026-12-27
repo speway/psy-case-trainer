@@ -119,7 +119,7 @@ export default function StudioView({ custom, replace, openCase, bank }) {
   }
   return (
     <div className="desk stack">
-      <h1>Конструктор кейсов</h1>
+      <div><span className="sector-eyebrow">Авторская практика</span><h1>Конструктор кейсов</h1></div>
       <p>
         Используйте вымышленные данные. Кейсы хранятся только в этом браузере. Для обмена скачайте
         пакет без ответов.

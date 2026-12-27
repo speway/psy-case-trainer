@@ -1,5 +1,5 @@
 import { useStrokeEntrance } from "./Motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Scores } from "./Shared";
 import Icon from "./Icons";
 
@@ -86,7 +86,7 @@ export default function ProfileView({ cases, openCase, attempts, go, clear, noti
   return (
     <>
       <div className="page-heading">
-        <h1>Профиль компетенций</h1>
+        <div><span className="sector-eyebrow">Личная практика</span><h1>Профиль компетенций</h1></div>
         <p>
           История попыток хранится в этом браузере. Сравнивайте результаты и выбирайте навыки для
           следующей тренировки.
@@ -199,6 +199,7 @@ export default function ProfileView({ cases, openCase, attempts, go, clear, noti
         <aside className="competency-card dark">
           <h2>Средние результаты</h2>
           <Radar dimensions={dimensions} />
+          <RadarExport dimensions={dimensions} />
           <small>По встроенным кейсам. Прочерк означает, что оценок пока нет.</small>
           <Scores
             averages
@@ -225,4 +226,67 @@ export default function ProfileView({ cases, openCase, attempts, go, clear, noti
       </div>
     </>
   );
+}
+
+function RadarExport({dimensions}){
+ const [busy,setBusy]=useState(false),[message,say]=useState("");
+ const job=useRef(null);
+ useEffect(()=>()=>{job.current?.abort()},[]);
+ async function download(){
+ const controller=new AbortController();
+ job.current=controller;
+ const {signal}=controller;
+ setBusy(true);say("Подготовка диаграммы…");
+ const canvas=document.createElement("canvas");
+ try{
+ const {GIFEncoder,quantize,applyPalette}=await import("gifenc");
+ await document.fonts.ready;
+ if(signal.aborted)return;
+ const gif=GIFEncoder(),w=600,h=730;
+ canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ const style=getComputedStyle(document.documentElement);
+ const color=key=>style.getPropertyValue("--sector-"+key).trim();
+ const bg=color("bg"),ink=color("fg"),line=color("input"),accent=color("primary");
+ const point=(i,r)=>[300+Math.sin(i*Math.PI*.4)*r,262-Math.cos(i*Math.PI*.4)*r];
+ function polygon(radius,fill){
+ ctx.beginPath();
+ dimensions.forEach((d,i)=>ctx.lineTo(...point(i,radius(d))));
+ ctx.closePath();ctx.strokeStyle=fill?accent:line;ctx.lineWidth=fill?5:2;
+ if(fill){ctx.globalAlpha=.22;ctx.fillStyle=accent;ctx.fill();ctx.globalAlpha=1}
+ ctx.stroke();
+ }
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let palette;
+ for(let frame=0;frame<24;frame++){
+ if(signal.aborted)return;
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ for(const r of [50,100,150,200])polygon(()=>r,false);
+ ctx.font="500 24px Onest, Arial";ctx.fillStyle=ink;
+ dimensions.forEach((d,i)=>{
+ ctx.beginPath();ctx.moveTo(300,262);ctx.lineTo(...point(i,200));ctx.stroke();
+ ctx.textAlign="center";ctx.fillText(i+1,...point(i,229));
+ ctx.textAlign="left";ctx.fillText((i+1)+". "+d.name,36,510+i*44);
+ ctx.textAlign="right";ctx.fillText(d.percent==null?"—":d.percent+"%",564,510+i*44);
+ });
+ const scale=reduced?1:1-(1-frame/23)**3;
+ polygon(d=>2*(d.percent??0)*scale,true);
+ const pixels=ctx.getImageData(0,0,w,h).data;
+ palette??=quantize(pixels,128);
+ gif.writeFrame(applyPalette(pixels,palette),w,h,{palette,delay:frame===23?1700:55,repeat:0});
+ await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ if(signal.aborted)return;
+ gif.finish();
+ const link=document.createElement("a");
+ const url=URL.createObjectURL(new Blob([gif.bytes()],{type:"image/gif"}));
+ const release=()=>URL.revokeObjectURL(url);
+ signal.addEventListener("abort",release,{once:true});
+ setTimeout(release,2000);
+ link.href=url;link.download="psy-profile-radar.gif";link.click();
+ say("Диаграмма подготовлена в формате GIF.");
+ }catch{if(!signal.aborted)say("Не удалось подготовить GIF. Повторите попытку.")}
+ finally{canvas.width=canvas.height=0;if(!signal.aborted)setBusy(false)}
+ }
+ return <div><button className="secondary-button" disabled={busy} onClick={download}>Скачать прогресс (GIF)</button><div role="status" aria-live="polite">{message}</div></div>
 }

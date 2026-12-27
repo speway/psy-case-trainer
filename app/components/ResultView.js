@@ -1,3 +1,5 @@
+import CaseMapCanvas from "./CaseMapCanvas";
+import DecisionTrace from "./DecisionTrace";
 import { Readout } from "./Motion";
 import { benchmarks } from "../data/benchmarks";
 import { supervision } from "../lib/customCases";
@@ -18,7 +20,7 @@ function Notes({ title, lines }) {
   );
 }
 
-export default function ResultView({
+export default function ResultView({ boards,
   cases,
   annotate,
   item,
@@ -46,7 +48,7 @@ export default function ResultView({
     <>
       <section className="result-hero dark row">
         <div>
-          <p className="meta">
+          <p className="sector-eyebrow">
             Кейс {item.index} · {result.date}{" "}
             {result.blindMode && <span className="tag">Экзамен</span>}
           </p>
@@ -59,6 +61,8 @@ export default function ResultView({
           <b><Readout value={result.score} /></b> / 100
         </div>
       </section>
+      <DecisionTrace key={result.id} result={result} count={criteria.length} custom={item.custom}/>
+      <CaseMapCanvas key={item.id} item={item} answers={result.answers} boards={boards} expanded/>
       <div className="columns result">
         <div>
           {item.custom ? (

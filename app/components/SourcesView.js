@@ -14,7 +14,7 @@ export default function SourcesView() {
   return (
     <>
       <div className="page-heading">
-        <h1>Реестр источников</h1>
+        <div><span className="sector-eyebrow">Библиография</span><h1>Реестр источников</h1></div>
         <p>Руководства, стандарты и публикации, на которые опираются учебные кейсы.</p>
       </div>
       <div className="row filters">

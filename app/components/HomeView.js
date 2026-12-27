@@ -30,7 +30,7 @@ export default function HomeView({ cases, drafts, resume, go, showDirection }) {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <span className="kicker">Практикум по психологии · {cases.length} кейсов</span>
+          <span className="sector-eyebrow">Практикум по психологии · {cases.length} кейсов</span>
           <h1>
             Разбор кейсов <em>в своём темпе</em>
           </h1>

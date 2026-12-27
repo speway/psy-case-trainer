@@ -30,7 +30,7 @@ export default function KnowledgeView({ openCase, go }) {
   return (
     <>
       <div className="page-heading row">
-        <h1>База знаний</h1>
+        <div><span className="sector-eyebrow">Справочные материалы</span><h1>База знаний</h1></div>
         <button className="link" onClick={() => go("sources")}>
           Реестр источников
           <Icon name="arrow" />

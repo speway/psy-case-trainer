@@ -8,7 +8,7 @@ export default function GuideView({ navigateTo }) {
   return (
     <section>
       <div className="guide-hero">
-        <p className="kicker">Методика и правила</p>
+        <p className="sector-eyebrow">Методика и правила</p>
         <h1>Как работать с кейсом</h1>
         <p>
           Не ищите одну «правильную» фразу. Покажите порядок мышления, границы имеющихся данных и

@@ -23,6 +23,7 @@ import SourcesView from "./components/SourcesView";
 import GuideView from "./components/GuideView";
 
 export default function Page() {
+  const [boards] = useState(() => new Map());
   const [route, go] = useRoute();
   const { tab, caseId, attemptId } = route;
   const studio = useCustomCases();
@@ -87,7 +88,7 @@ export default function Page() {
         showAll={() => showDirection("all")}
         go={(target) => (target === "case" ? openCase(item) : go(target))}
       />
-      <main className="wrap" tabIndex={-1}>
+      <main id="main-content" className="wrap" tabIndex={-1}>
         {storageError && (
           <p role="alert" className="warning">
             Не удалось сохранить или загрузить прогресс в браузере. Скачайте ответы перед выходом.
@@ -111,14 +112,14 @@ export default function Page() {
         )}
         {!missingCase && tab === "case" && <CaseIntroView {...{ item, draft, start, go }} />}
         {!missingCase && tab === "practice" && ready && (
-          <PracticeView
+          <PracticeView boards={boards}
             key={item.id}
             initial={initialWork()}
             {...{ item, saveDraft, submit, notify, storageError }}
           />
         )}
         {!missingCase && tab === "result" && (
-          <ResultView
+          <ResultView boards={boards}
             cases={bank}
             annotate={annotate}
             {...{ item, result, revise, openCase, go, notify }}

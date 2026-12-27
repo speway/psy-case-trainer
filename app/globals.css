@@ -4,6 +4,7 @@
 @import "./styles/learning.css";
 
 @import "./styles/atelier.css";
+@import "./styles/sector-standard.css";
 @layer base {
   :root {
     --paper: #f2f0e9;

@@ -1,3 +1,4 @@
+import CaseMapCanvas from "./CaseMapCanvas";
 import { Step } from "./Motion";
 import { useEffect, useRef, useState } from "react";
 import { Facts } from "./Shared";
@@ -43,7 +44,7 @@ function Timer({ auto }) {
   );
 }
 
-export default function PracticeView({ item, initial, saveDraft, submit, notify, storageError }) {
+export default function PracticeView({ boards, item, initial, saveDraft, submit, notify, storageError }) {
   const [answers, setAnswers] = useState(() => initial?.answers ?? item.questions.map(() => ""));
   const [step, setStep] = useState(initial?.currentStep ?? 0);
   const [blindMode, blind] = useState(initial?.blindMode ?? false);
@@ -88,7 +89,7 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
     <div className="practice">
       <aside className="sidebar">
         <div className="side-title">
-          <span className="meta">Кейс {item.index}</span>
+          <span className="sector-eyebrow">Кейс {item.index}</span>
           <h2>{item.title}</h2>
         </div>
         <details open={wide}>
@@ -99,6 +100,7 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
         {exportsBlock}
       </aside>
       <div className="workspace">
+        <CaseMapCanvas {...{item,answers,boards}} />
         <div className="row completion">
           <label>
             <input

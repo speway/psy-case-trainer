@@ -1,13 +1,4 @@
-import { Manrope, Lora, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-
-const sans = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-sans" });
-const serif = Lora({
-  subsets: ["latin", "cyrillic"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-});
-const mono = JetBrains_Mono({ subsets: ["latin", "cyrillic"], variable: "--font-mono" });
 
 export const metadata = {
   metadataBase: new URL("https://psy-case-trainer.vercel.app"),
@@ -75,13 +66,13 @@ export default function RootLayout({ children }) {
     <html
       suppressHydrationWarning
       lang="ru"
-      className={`${sans.variable} ${serif.variable} ${mono.variable}`}
+
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{document.documentElement.dataset.theme=localStorage.getItem('psy-trainer-theme')==='supervision'?'supervision':'atelier'}catch{}",
+              "try{const t=localStorage.getItem('psy-trainer-theme');document.documentElement.dataset.theme=['atelier','supervision','high-contrast'].includes(t)?t:'atelier'}catch{}",
           }}
         />
       </head>

@@ -136,7 +136,7 @@ export default function WarmupView({ bank, openCase }) {
   const card = deck[index % deck.length];
   return (
     <div className="desk stack">
-      <h1>Быстрая разминка</h1>
+      <div><span className="sector-eyebrow">Подготовка к разбору</span><h1>Быстрая разминка</h1></div>
       <p>
         Сегодня · {stats.day === today() ? stats.daily : 0} карточек　 Серия ·{" "}
         {stats.day >= today() - 1 ? stats.streak : 0} дн.　 Всего · {stats.count || 0}

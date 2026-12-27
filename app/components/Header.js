@@ -1,138 +1,78 @@
-import { Indicator } from "./Motion";
 import { useEffect, useRef, useState } from "react";
-import Icon from "./Icons";
+import { motion } from "motion/react";
+import { Sun, Moon, Contrast, Check, Menu, X, ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
 
-const links = {
-  warmup: "Разминка",
-  studio: "Конструктор",
-  catalog: "Кейсы",
-  guide: "Как работать",
-  knowledge: "База знаний",
-  sources: "Источники",
-  profile: "Профиль",
-};
+const links = {warmup:"Разминка",studio:"Конструктор",catalog:"Кейсы",guide:"Как работать",knowledge:"База знаний",sources:"Источники",profile:"Профиль"};
+const themes = {atelier:["Светлая",Sun],supervision:["Ночная",Moon],"high-contrast":["Высокий контраст",Contrast]};
 
-export default function Header({ tab, go, solved, showAll }) {
-  const drawer = useRef(null);
-  const [open, setOpen] = useState(false);
-  const active = ["case", "practice", "result"].includes(tab) ? "catalog" : tab;
-  const practice = tab === "practice";
-  useEffect(() => {
-    const wide = matchMedia("(min-width: 1200px)");
-    const close = () => drawer.current?.close();
-    wide.addEventListener("change", close);
-    return () => wide.removeEventListener("change", close);
-  }, []);
-  useEffect(() => {
-    drawer.current.close();
-  }, [tab]);
-
-  function navigate(target) {
-    drawer.current.close();
-    go(target);
-  }
-  const nav = (desktop) => (
-    <nav aria-label="Основная навигация">
-      {Object.entries(links).map(([id, label]) => (
-        <button
-          key={id}
-          aria-current={active === id ? "page" : undefined}
-          onClick={() => navigate(id)}
-        >
-          {id === "profile" && <Icon name="profile" size={16} />}
-          {desktop && active === id && <Indicator id="desktop-nav" />}
-          {label}
-          {id === "profile" && (
-            <span className="badge" aria-label={"Пройдено кейсов: " + solved}>
-              {solved}
-            </span>
-          )}
-        </button>
-      ))}
-    </nav>
-  );
-
-  return (
-    <header className="site-header">
-      <button className="skip" onClick={() => document.querySelector("main").focus()}>
-        К содержанию
-      </button>
-      <div className="wrap header-inner">
-        <button
-          className="brand"
-          onClick={() => navigate("home")}
-          aria-label="Тренажёр для психологов, на главную"
-          aria-current={tab === "home" ? "page" : undefined}
-        >
-          <span aria-hidden="true">Ψ</span>
-          <b>
-            Тренажёр
-            <br />
-            для психологов
-          </b>
-        </button>
-        {nav(true)}
-        <button
-          className="theme"
-          aria-label="Переключить светлую и тёмную тему"
-          onClick={() => {
-            const root = document.documentElement;
-            root.dataset.theme = root.dataset.theme === "supervision" ? "atelier" : "supervision";
-            try {
-              localStorage.setItem("psy-trainer-theme", root.dataset.theme);
-            } catch {}
-          }}
-        >
-          <span aria-hidden="true">◐</span>
-        </button>
-        <button
-          className="primary-button header-cta"
-          onClick={() => (practice ? go("case") : showAll())}
-        >
-          <span>
-            {practice ? "Выйти из кейса" : tab === "home" ? "Начать практику" : "Все кейсы"}
-          </span>
-          <span>{practice ? "Выйти" : "Кейсы"}</span>
-          <Icon name="arrow" size={16} />
-        </button>
-        <button
-          className="menu-toggle"
-          aria-label="Открыть меню"
-          aria-expanded={open}
-          aria-controls="menu"
-          onClick={() => {
-            drawer.current.showModal();
-            setOpen(true);
-          }}
-        >
-          <Icon name="menu" size={24} />
-        </button>
-      </div>
-      <dialog
-        id="menu"
-        aria-label="Меню"
-        ref={drawer}
-        onClose={() => setOpen(false)}
-        onClick={(e) => {
-          if (e.target === drawer.current) drawer.current.close();
-        }}
-      >
-        <div className="sheet">
-          <div className="row">
-            <h2>Меню</h2>
-            <button aria-label="Закрыть меню" onClick={() => drawer.current.close()}>
-              <Icon name="close" size={24} />
-            </button>
-          </div>
-          <button
-            onClick={() => navigate("home")}
-            aria-current={tab === "home" ? "page" : undefined}
-          >
-            Главная
-          </button>
-          {nav(false)}
-        </div>
-      </dialog>
-    </header>
-  );
+export default function Header({tab,go,showAll,solved}){
+ const [open,setOpen]=useState(false), [list,setList]=useState(false), [top,setTop]=useState(false);
+ const [theme,setTheme]=useState("atelier");
+ const burger=useRef(null),drawer=useRef(null),picker=useRef(null);
+ const active=["case","practice","result"].includes(tab)?"catalog":tab;
+ const [label,Symbol]=themes[theme];
+ useEffect(()=>{
+ setTheme(document.documentElement.dataset.theme || "atelier");
+ const wide=matchMedia("(min-width:1120px)");
+ const close=()=>{setOpen(false);setList(false)};
+ const scroll=()=>setTop(window.scrollY>500);
+ const outside=e=>{if(!picker.current.contains(e.target))setList(false)};
+ scroll();
+ wide.addEventListener("change",close);
+ window.addEventListener("scroll",scroll);
+ document.addEventListener("pointerdown",outside);
+ return ()=>{wide.removeEventListener("change",close);window.removeEventListener("scroll",scroll);document.removeEventListener("pointerdown",outside)};
+ },[]);
+ useEffect(()=>{setOpen(false);setList(false)},[tab]);
+ useEffect(()=>{
+ if(!open)return;
+ const root=document.documentElement, previous=root.style.overflow;
+ root.style.overflow="hidden";
+ const background=[...document.querySelectorAll("main,footer")].filter(el=>!el.inert);
+ background.forEach(el=>el.inert=true);
+ const trigger=burger.current;
+ drawer.current.querySelector("button").focus();
+ function trap(e){
+ if(e.key==="Escape"){e.preventDefault();setOpen(false)}
+ if(e.key!=="Tab")return;
+ const buttons=[trigger,...drawer.current.querySelectorAll("button")];
+ const i=buttons.indexOf(document.activeElement);
+ e.preventDefault();
+ buttons[(i+buttons.length+(e.shiftKey?-1:1))%buttons.length].focus();
+ }
+ document.addEventListener("keydown",trap);
+ return ()=>{document.removeEventListener("keydown",trap);root.style.overflow=previous;background.forEach(el=>el.inert=false);trigger.focus({preventScroll:true})};
+ },[open]);
+ function navigate(id){setOpen(false);setList(false);go(id)}
+ const nav=mobile=><nav aria-label="Основная навигация" className={mobile?"sector-drawer-links":"sector-nav"}>
+ {Object.entries(mobile?{home:"Главная",...links}:links).map(([id,text])=>
+ <button key={id} className={mobile?undefined:"sector-nav-link"} aria-current={active===id?"page":undefined} onClick={()=>navigate(id)}>
+ {text}{id==="profile"&&solved>0&&<small aria-label={"Пройдено: "+solved}>{solved}</small>}
+ {!mobile&&active===id&&<motion.span className="sector-nav-indicator" layoutId="case-nav"/>}</button>)}</nav>;
+ const choices=mobile=>Object.entries(themes).map(([id,[name,Icon]])=>
+ <button key={id} className={mobile?undefined:"sector-dropdown-item"} aria-pressed={theme===id} onClick={()=>{
+ document.documentElement.dataset.theme=id;setTheme(id);
+ try{localStorage.setItem("psy-trainer-theme",id)}catch{}
+ if(!mobile){setList(false);picker.current.firstElementChild.focus()}
+ }}><Icon size={17}/>{name}{!mobile&&theme===id&&<Check size={16}/>}</button>);
+ const action=<button className="sector-chip-cta" onClick={()=>{setOpen(false);tab==="practice"?go("case"):showAll()}}>{tab==="practice"?"Выйти из кейса":tab==="home"?"Начать практику":"Все кейсы"}<ArrowUpRight size={16}/></button>;
+ return <>
+ <a href="#main-content" className="sector-skip-link" onClick={e=>{e.preventDefault();const main=document.getElementById("main-content");main.focus();main.scrollIntoView()}}>Перейти к содержимому</a>
+ <header className="sector-header">
+ <div className="sector-container sector-header-inner">
+ <button className="sector-brand" onClick={()=>navigate("home")} aria-current={tab==="home"?"page":undefined}>
+ <span className="sector-brand-mark" aria-hidden="true">Ψ</span><span className="sector-brand-copy"><span className="sector-brand-title">Тренажёр кейсов</span><span className="sector-brand-subtitle">Научный сектор · ТФ МГУ</span></span></button>
+ {nav(false)}
+ <div className="sector-desktop-utils">
+ <div className="sector-theme-wrap" ref={picker} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setList(false)}} onKeyDown={e=>{if(e.key==="Escape"){setList(false);picker.current.firstElementChild.focus()}}}>
+ <button className="sector-dropdown-trigger" aria-label={"Тема оформления: "+label} aria-expanded={list} onClick={()=>setList(!list)}><Symbol size={19}/><ChevronDown size={14}/></button>
+ {list&&<div className="sector-dropdown-panel" role="group" aria-label="Тема оформления">{choices(false)}</div>}
+ </div>{action}</div>
+ <button className="sector-burger-btn" ref={burger} aria-label={open?"Закрыть меню":"Открыть меню"} aria-expanded={open} aria-controls="menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
+ </div>
+ {open&&<><div className="sector-drawer-overlay" onClick={()=>setOpen(false)}/><div id="menu" className="sector-drawer" ref={drawer} role="dialog" aria-label="Меню">
+ {nav(true)}<div className="sector-drawer-controls">Тема оформления<div className="sector-drawer-theme-row">{choices(true)}</div></div>{action}</div></>}
+ </header>
+ {top&&!open&&<button className="sector-back-top" aria-label="Наверх" onClick={()=>{document.querySelector(".sector-brand").focus({preventScroll:true});window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})}}><ArrowUp/></button>}
+ </>
 }

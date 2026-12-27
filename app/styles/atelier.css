@@ -1,24 +1,3 @@
-:root {
-  --surface: #faf9f5;
-  --border: #ddd9ce;
-  --line: var(--border);
-  --muted: #465953;
-  --on-primary: #fff;
-  color-scheme: light;
-}
-:root[data-theme="supervision"] {
-  color-scheme: dark;
-  --paper: #111615;
-  --surface: #19211f;
-  --border: #283531;
-  --ink: #eceae2;
-  --muted: #9fb3ac;
-  --green: #52a385;
-  --terracotta: #e56b55;
-  --red: #ff9480;
-  --sage: #263e35;
-  --on-primary: #08130f;
-}
 .dark,
 footer,
 .method-section {
@@ -238,7 +217,7 @@ details,
   background: var(--surface);
 }
 details > summary,
-button[aria-expanded] {
+main button[aria-expanded] {
   border: 0;
   background: transparent;
   font-weight: 700;
@@ -279,7 +258,7 @@ body :is(.primary-button, .choice, .options button, .steps button):not(:disabled
   background: var(--ink);
   color: var(--paper);
 }
-body button[aria-expanded]:hover,
+body main button[aria-expanded]:hover,
 body .brand:hover {
   background: transparent;
   color: var(--ink);
