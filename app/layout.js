@@ -49,12 +49,12 @@ export const metadata = {
   },
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.svg?v=5", type: "image/svg+xml" }],
   },
 };
 
 export const viewport = {
-  themeColor: "#10201c",
+  themeColor: "#1b5c49",
   colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,

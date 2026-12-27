@@ -249,7 +249,7 @@ input[type="checkbox"] {
 :is(.entries article, .case-card, .choice:enabled, .resume):hover {
   border-color: var(--green);
 }
-body :is(button:not(:disabled), a):hover,
+body main :is(button:not(:disabled), a):hover,
 .options button[aria-pressed="false"]:hover {
   background: var(--sage);
   color: var(--ink);

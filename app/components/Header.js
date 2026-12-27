@@ -61,7 +61,7 @@ export default function Header({tab,go,showAll,solved}){
  <header className="sector-header">
  <div className="sector-container sector-header-inner">
  <button className="sector-brand" onClick={()=>navigate("home")} aria-current={tab==="home"?"page":undefined}>
- <span className="sector-brand-mark" aria-hidden="true">Ψ</span><span className="sector-brand-copy"><span className="sector-brand-title">Тренажёр кейсов</span><span className="sector-brand-subtitle">Научный сектор · ТФ МГУ</span></span></button>
+ <span className="sector-brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="11" height="14" rx="2.5" fill="currentColor" opacity="0.35" transform="rotate(-7 8.5 12)"/><rect x="9.5" y="4.5" width="11.5" height="14.5" rx="2.5" stroke="currentColor" strokeWidth="1.9" fill="none" transform="rotate(6 15.2 11.7)"/><path d="M12.5 9.8h5.5M12.5 13h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span><span className="sector-brand-copy"><span className="sector-brand-title">Тренажёр кейсов</span><span className="sector-brand-subtitle">Практикум разбора случаев</span></span></button>
  {nav(false)}
  <div className="sector-desktop-utils">
  <div className="sector-theme-wrap" ref={picker} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setList(false)}} onKeyDown={e=>{if(e.key==="Escape"){setList(false);picker.current.firstElementChild.focus()}}}>
