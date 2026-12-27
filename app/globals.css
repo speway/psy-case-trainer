@@ -376,8 +376,7 @@
     gap: 6px;
     font-weight: 680;
   }
-  .header-inner nav [aria-current]:after {
-    content: "";
+  .header-inner nav .active-mark {
     height: 3px;
     position: absolute;
     inset: auto 0 -1px;

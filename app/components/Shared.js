@@ -1,3 +1,5 @@
+import { Indicator, Readout } from "./Motion";
+import { useId } from "react";
 import { amount, directions, directionOf, references } from "../lib/catalog";
 import { benchmarks } from "../data/benchmarks";
 import Icon from "./Icons";
@@ -17,10 +19,12 @@ export function Search({ value, onChange, label }) {
   );
 }
 export function Options({ label, options = directions, value, onChange }) {
+  const group = useId();
   return (
     <div className="options" role="group" aria-label={label}>
       {Object.entries(options).map(([id, text]) => (
         <button key={id} aria-pressed={value === id} onClick={() => onChange(id)}>
+          {value === id && <Indicator id={group} />}
           {text}
         </button>
       ))}
@@ -161,7 +165,7 @@ export function Scores({ dimensions, averages = false }) {
           <div className="row">
             <span>{d.name}</span>
             <b>
-              {averages ? (d.percent == null ? "—" : d.percent + "%") : d.score + " / " + d.max}
+              {averages ? (d.percent == null ? "—" : <><Readout value={d.percent} />%</>) : d.score + " / " + d.max}
             </b>
           </div>
           <progress aria-label={d.name} max="100" value={d.percent ?? 0} />

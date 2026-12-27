@@ -1,3 +1,4 @@
+import { Step } from "./Motion";
 import { useEffect, useRef, useState } from "react";
 import { Facts } from "./Shared";
 import ExportActions from "./ExportActions";
@@ -58,7 +59,7 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-  const heading = useRef(null);
+  const focusNext = useRef(false);
   const question = item.questions[step];
   const done = answers.filter(full).length;
   const last = step === answers.length - 1;
@@ -75,10 +76,10 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
 
   function move(i) {
     if (i !== step) {
+      focusNext.current = true;
       setStep(i);
       if (hasText) persist(answers, i);
     }
-    heading.current.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 
@@ -133,72 +134,79 @@ export default function PracticeView({ item, initial, saveDraft, submit, notify,
           ))}
         </ol>
 
-        <div className="row">
-          <span className="kicker">
-            Шаг {step + 1} из {answers.length}
-          </span>
-          <span className="tag">{question.max} б.</span>
-        </div>
-        <h1 ref={heading} tabIndex={-1}>
-          {question.title.endsWith("…") ? question.dimension : question.title}
-        </h1>
-        <p className="prompt">{question.prompt}</p>
-        <div className="row answer-label">
-          <label htmlFor="answer">Ваш ответ</label>
-          <span className="note">{answers[step].length} симв.</span>
-        </div>
-        <textarea
-          key={step}
-          id="answer"
-          value={answers[step]}
-          rows={8}
-          placeholder={blindMode ? undefined : question.placeholder}
-          aria-describedby="answer-note"
-          onChange={(e) => {
-            const next = answers.slice();
-            next[step] = e.target.value;
-            setAnswers(next);
-            persist(next, step);
-          }}
-        />
-        <div id="answer-note" className="row note">
-          <span>От 40 символов — шаг заполнен</span>
-          {hasText && !storageError && (edited || initial?.savedAt) && (
-            <span className="saved">
-              <Icon name="check" size={16} />
-              Черновик сохранён
+        <Step id={step}>
+          <div className="row">
+            <span className="kicker">
+              Шаг {step + 1} из {answers.length}
             </span>
+            <span className="tag">{question.max} б.</span>
+          </div>
+          <h1 ref={(node) => {
+            if (node && focusNext.current) {
+              focusNext.current = false;
+              node.focus({ preventScroll: true });
+            }
+          }} tabIndex={-1}>
+            {question.title.endsWith("…") ? question.dimension : question.title}
+          </h1>
+          <p className="prompt">{question.prompt}</p>
+          <div className="row answer-label">
+            <label htmlFor="answer">Ваш ответ</label>
+            <span className="note">{answers[step].length} симв.</span>
+          </div>
+          <textarea
+            key={step}
+            id="answer"
+            value={answers[step]}
+            rows={8}
+            placeholder={blindMode ? undefined : question.placeholder}
+            aria-describedby="answer-note"
+            onChange={(e) => {
+              const next = answers.slice();
+              next[step] = e.target.value;
+              setAnswers(next);
+              persist(next, step);
+            }}
+          />
+          <div id="answer-note" className="row note">
+            <span>От 40 символов — шаг заполнен</span>
+            {hasText && !storageError && (edited || initial?.savedAt) && (
+              <span className="saved">
+                <Icon name="check" size={16} />
+                Черновик сохранён
+              </span>
+            )}
+          </div>
+          {!blindMode && (
+            <details key={step} className="hint">
+              <summary>Подсказка</summary>
+              <p>{question.hint || question.checklist?.join(" · ")}</p>
+            </details>
           )}
-        </div>
-        {!blindMode && (
-          <details key={step} className="hint">
-            <summary>Подсказка</summary>
-            <p>{question.hint || question.checklist?.join(" · ")}</p>
-          </details>
-        )}
-        {last && (
-          <section className="stack">
-            <b>Триаж красных флагов · по желанию</b>
-            <div className="actions">
-              {["Риск", "Конфиденциальность", "Границы роли"].map((t) => (
-                <label key={t}>
-                  <input
-                    type="checkbox"
-                    checked={triageTags.includes(t)}
-                    onChange={(e) => {
-                      const next = e.target.checked
-                        ? [...triageTags, t]
-                        : triageTags.filter((x) => x !== t);
-                      tag(next);
-                      if (hasText) persist(answers, step, { triageTags: next });
-                    }}
-                  />
-                  {t}
-                </label>
-              ))}
-            </div>
-          </section>
-        )}
+          {last && (
+            <section className="stack">
+              <b>Триаж красных флагов · по желанию</b>
+              <div className="actions">
+                {["Риск", "Конфиденциальность", "Границы роли"].map((t) => (
+                  <label key={t}>
+                    <input
+                      type="checkbox"
+                      checked={triageTags.includes(t)}
+                      onChange={(e) => {
+                        const next = e.target.checked
+                          ? [...triageTags, t]
+                          : triageTags.filter((x) => x !== t);
+                        tag(next);
+                        if (hasText) persist(answers, step, { triageTags: next });
+                      }}
+                    />
+                    {t}
+                  </label>
+                ))}
+              </div>
+            </section>
+          )}
+        </Step>
         <div className="question-actions">
           {last && !!missing.length && (
             <div className="unfinished" role="status">

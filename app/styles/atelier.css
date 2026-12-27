@@ -248,3 +248,31 @@ body button[aria-expanded]:hover {
     white-space: pre-wrap;
   }
 }
+
+.options button {
+  position: relative;
+}
+.active-mark {
+  pointer-events: none;
+  border-radius: 2px;
+}
+.options .active-mark {
+  position: absolute;
+  inset: auto 12px 4px;
+  height: 2px;
+  background: currentColor;
+}
+@media (min-width: 1024px) {
+  .sidebar > details {
+    padding: 0;
+    border: 0;
+  }
+}
+details details {
+  border: 0;
+  padding-inline: 0;
+}
+.points b,
+.scores b {
+  font-variant-numeric: tabular-nums;
+}

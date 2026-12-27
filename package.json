@@ -13,7 +13,10 @@
     "node": ">=22.13.0"
   },
   "dependencies": {
+    "animejs": "^5.1.0",
+    "motion": "^15.0.3",
     "next": "16.2.6",
+    "ola": "^1.2.2",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },

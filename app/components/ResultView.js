@@ -1,3 +1,4 @@
+import { Readout } from "./Motion";
 import { benchmarks } from "../data/benchmarks";
 import { supervision } from "../lib/customCases";
 import Icon from "./Icons";
@@ -55,7 +56,7 @@ export default function ResultView({
           <p>{item.title}</p>
         </div>
         <div className="points">
-          <b>{result.score}</b> / 100
+          <b><Readout value={result.score} /></b> / 100
         </div>
       </section>
       <div className="columns result">

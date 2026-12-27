@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { cases } from "./data/cases";
 import { defaultFilters, summarize } from "./lib/catalog";
@@ -79,7 +80,7 @@ export default function Page() {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Header
         tab={tab}
         solved={progress.passed.size}
@@ -134,6 +135,6 @@ export default function Page() {
       <div role="status" className="toast">
         {toast}
       </div>
-    </>
+    </MotionConfig>
   );
 }

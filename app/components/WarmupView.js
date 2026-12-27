@@ -1,3 +1,4 @@
+import { Step } from "./Motion";
 import { useMemo, useState, useEffect } from "react";
 import { complete, drills, today } from "../lib/warmup";
 import { priorities } from "../lib/customCases";
@@ -163,16 +164,17 @@ export default function WarmupView({ bank, openCase }) {
           ))}
         </select>
       </label>
-      <Card
-        key={mode + index + card.item.id}
-        card={card}
-        openCase={openCase}
-        save={save}
-        advance={() => {
-          setIndex(index + 1);
-          window.scrollTo(0, 0);
-        }}
-      />
+      <Step id={mode + index + card.item.id}>
+        <Card
+          card={card}
+          openCase={openCase}
+          save={save}
+          advance={() => {
+            setIndex(index + 1);
+            window.scrollTo(0, 0);
+          }}
+        />
+      </Step>
     </div>
   );
 }

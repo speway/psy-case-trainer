@@ -1,3 +1,4 @@
+import { useStrokeEntrance } from "./Motion";
 import { useState } from "react";
 import { Scores } from "./Shared";
 import Icon from "./Icons";
@@ -33,13 +34,14 @@ function averages(attempts) {
   return totals.map((d) => ({ ...d, percent: d.max ? Math.round((100 * d.score) / d.max) : null }));
 }
 function Radar({ dimensions }) {
+  const ref = useStrokeEntrance("polygon, line", dimensions.map((d) => d.percent).join());
   function point(i, r) {
     const a = (i * 2 * Math.PI) / 5;
     return [150 + Math.sin(a) * r, 140 - Math.cos(a) * r];
   }
   const ring = (r) => dimensions.map((_, i) => point(i, r)).join(" ");
   return (
-    <svg
+    <svg ref={ref}
       viewBox="0 0 300 280"
       role="img"
       aria-label="Пять компетенций. Значения в списке ниже"

@@ -1,3 +1,4 @@
+import { Indicator } from "./Motion";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icons";
 
@@ -30,7 +31,7 @@ export default function Header({ tab, go, solved, showAll }) {
     drawer.current.close();
     go(target);
   }
-  const nav = (
+  const nav = (desktop) => (
     <nav aria-label="Основная навигация">
       {Object.entries(links).map(([id, label]) => (
         <button
@@ -39,6 +40,7 @@ export default function Header({ tab, go, solved, showAll }) {
           onClick={() => navigate(id)}
         >
           {id === "profile" && <Icon name="profile" size={16} />}
+          {desktop && active === id && <Indicator id="desktop-nav" />}
           {label}
           {id === "profile" && (
             <span className="badge" aria-label={"Пройдено кейсов: " + solved}>
@@ -69,7 +71,7 @@ export default function Header({ tab, go, solved, showAll }) {
             для психологов
           </b>
         </button>
-        {nav}
+        {nav(true)}
         <button
           className="theme"
           aria-label="Переключить светлую и тёмную тему"
@@ -128,7 +130,7 @@ export default function Header({ tab, go, solved, showAll }) {
           >
             Главная
           </button>
-          {nav}
+          {nav(false)}
         </div>
       </dialog>
     </header>

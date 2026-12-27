@@ -1,3 +1,4 @@
+import { Step } from "./Motion";
 import { useState } from "react";
 import { tracks, priorities, limit, validatePack, validateCase } from "../lib/customCases";
 import { Facts } from "./Shared";
@@ -154,97 +155,99 @@ export default function StudioView({ custom, replace, openCase, bank }) {
         )}
       </section>
       <form className="panel stack" onSubmit={next}>
-        <span className="kicker">Шаг {step + 1} из 3</span>
-        {step === 0 ? (
-          <>
-            <h2>Досье</h2>
-            {field("title", "Название")}
-            {field("direction", "Направление", tracks)}
-            {field("category", "Тема")}
-            {field("level", "Уровень")}
-            {field("time", "Время")}
-            {field("priority", "Срочность для разминки", priorities)}
-            {field("summary", "Краткая ситуация", true)}
-            {field("facts", "Факты · 2–5 строк", true)}
-            {field("quote", "Цитата (необязательно)")}
-            {field("warning", "Предупреждение (необязательно)")}
-          </>
-        ) : step === 1 ? (
-          <>
-            <h2>Вопросы и критерии</h2>
-            {data.questions.map((q, i) => (
-              <section className="stack" key={i}>
-                <h3>Шаг {i + 1}</h3>
-                {field("short", "Короткое название", false, i)}
-                {field("title", "Вопрос", false, i)}
-                {field("prompt", "Задание", true, i)}
-                {field("dimension", "Компетенция", false, i)}
-                {field("checklist", "Критерии · 3–5 строк", true, i)}
-              </section>
-            ))}
-            <div className="actions">
-              {data.questions.length < 4 && (
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => update({ questions: [...data.questions, blank()] })}
-                >
-                  Добавить вопрос
-                </button>
-              )}
-              {data.questions.length > 2 && (
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => update({ questions: data.questions.slice(0, -1) })}
-                >
-                  Удалить последний
-                </button>
-              )}
-            </div>
-            {field("focus", "Первый фокус", true)}
-            {field("avoid", "Ловушка · одно ошибочное действие в утвердительной форме", true)}
-          </>
-        ) : (
-          <>
-            <h2>{preview.title}</h2>
-            <p>{preview.summary}</p>
-            {preview.warning && <p className="warning">{preview.warning}</p>}
-            <Facts item={preview} />
-            {preview.questions.map((q, i) => (
-              <section key={i}>
-                <h3>
-                  {q.title} · {q.max} б.
-                </h3>
-                <p>{q.prompt}</p>
-                <ul>
-                  {q.checklist.map((x, j) => (
-                    <li key={j}>{x}</li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-            <p>Фокус · {preview.focus}</p>
-            <p>Ловушка · {preview.avoid}</p>
-          </>
-        )}
-        <div className="actions">
-          {step > 0 && (
-            <button
-              type="button"
-              className="link"
-              onClick={() => {
-                move(step - 1);
-                tell("");
-              }}
-            >
-              Назад
-            </button>
+        <Step id={step} className="stack">
+          <span className="kicker">Шаг {step + 1} из 3</span>
+          {step === 0 ? (
+            <>
+              <h2>Досье</h2>
+              {field("title", "Название")}
+              {field("direction", "Направление", tracks)}
+              {field("category", "Тема")}
+              {field("level", "Уровень")}
+              {field("time", "Время")}
+              {field("priority", "Срочность для разминки", priorities)}
+              {field("summary", "Краткая ситуация", true)}
+              {field("facts", "Факты · 2–5 строк", true)}
+              {field("quote", "Цитата (необязательно)")}
+              {field("warning", "Предупреждение (необязательно)")}
+            </>
+          ) : step === 1 ? (
+            <>
+              <h2>Вопросы и критерии</h2>
+              {data.questions.map((q, i) => (
+                <section className="stack" key={i}>
+                  <h3>Шаг {i + 1}</h3>
+                  {field("short", "Короткое название", false, i)}
+                  {field("title", "Вопрос", false, i)}
+                  {field("prompt", "Задание", true, i)}
+                  {field("dimension", "Компетенция", false, i)}
+                  {field("checklist", "Критерии · 3–5 строк", true, i)}
+                </section>
+              ))}
+              <div className="actions">
+                {data.questions.length < 4 && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => update({ questions: [...data.questions, blank()] })}
+                  >
+                    Добавить вопрос
+                  </button>
+                )}
+                {data.questions.length > 2 && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => update({ questions: data.questions.slice(0, -1) })}
+                  >
+                    Удалить последний
+                  </button>
+                )}
+              </div>
+              {field("focus", "Первый фокус", true)}
+              {field("avoid", "Ловушка · одно ошибочное действие в утвердительной форме", true)}
+            </>
+          ) : (
+            <>
+              <h2>{preview.title}</h2>
+              <p>{preview.summary}</p>
+              {preview.warning && <p className="warning">{preview.warning}</p>}
+              <Facts item={preview} />
+              {preview.questions.map((q, i) => (
+                <section key={i}>
+                  <h3>
+                    {q.title} · {q.max} б.
+                  </h3>
+                  <p>{q.prompt}</p>
+                  <ul>
+                    {q.checklist.map((x, j) => (
+                      <li key={j}>{x}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              <p>Фокус · {preview.focus}</p>
+              <p>Ловушка · {preview.avoid}</p>
+            </>
           )}
-          <button type="submit" className="primary-button">
-            {["Далее", "Предпросмотр", "Сохранить кейс"][step]}
-          </button>
-        </div>
+          <div className="actions">
+            {step > 0 && (
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  move(step - 1);
+                  tell("");
+                }}
+              >
+                Назад
+              </button>
+            )}
+            <button type="submit" className="primary-button">
+              {["Далее", "Предпросмотр", "Сохранить кейс"][step]}
+            </button>
+          </div>
+        </Step>
       </form>
       {message && (
         <p className="studio-status" role="status">
