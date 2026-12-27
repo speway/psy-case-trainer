@@ -28,17 +28,29 @@
   }
   html {
     scroll-padding-block: calc(var(--header) + 20px) 90px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scrollbar-gutter: stable;
   }
   body {
     margin: 0;
     color: var(--ink);
     background: var(--paper);
     font:
-      500 16px/1.65 var(--font-sans),
+      430 16px/1.66 var(--font-sans),
       Arial,
       sans-serif;
-    overflow-wrap: anywhere;
+    overflow-x: clip;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
+  }
+  button,
+  a,
+  select,
+  summary,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
   h1,
   h2,
@@ -75,8 +87,16 @@
     font-weight: 770;
   }
   p {
-    color: var(--muted);
+    color: var(--ink);
+    max-width: 68ch;
     text-wrap: pretty;
+  }
+  .lead,
+  .note,
+  .meta,
+  .case-card p,
+  .empty p {
+    color: var(--muted);
   }
   p + p {
     margin-top: 14px;

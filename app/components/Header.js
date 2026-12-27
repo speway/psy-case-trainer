@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Sun, Moon, Contrast, Check, Menu, X, ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
 
-const links = {dialogue:"Диалог",warmup:"Разминка",studio:"Конструктор",catalog:"Кейсы",guide:"Как работать",knowledge:"База знаний",sources:"Источники",profile:"Профиль"};
+const links = {dialogue:"Диалог",toolbox:"Инструменты",warmup:"Разминка",catalog:"Кейсы",studio:"Конструктор",knowledge:"База знаний",profile:"Профиль"};
+const mobileLinks = {home:"Главная",dialogue:"Диалог",toolbox:"Инструменты",warmup:"Разминка",catalog:"Кейсы",studio:"Конструктор",guide:"Как работать",knowledge:"База знаний",sources:"Источники",profile:"Профиль"};
 const themes = {atelier:["Светлая",Sun],supervision:["Ночная",Moon],"high-contrast":["Высокий контраст",Contrast]};
 
 export default function Header({tab,go,showAll,solved}){
@@ -13,7 +14,7 @@ export default function Header({tab,go,showAll,solved}){
  const [label,Symbol]=themes[theme];
  useEffect(()=>{
  setTheme(document.documentElement.dataset.theme || "atelier");
- const wide=matchMedia("(min-width:1120px)");
+ const wide=matchMedia("(min-width:1240px)");
  const close=()=>{setOpen(false);setList(false)};
  const scroll=()=>setTop(window.scrollY>500);
  const outside=e=>{if(!picker.current.contains(e.target))setList(false)};
@@ -45,7 +46,7 @@ export default function Header({tab,go,showAll,solved}){
  },[open]);
  function navigate(id){setOpen(false);setList(false);go(id)}
  const nav=mobile=><nav aria-label="Основная навигация" className={mobile?"sector-drawer-links":"sector-nav"}>
- {Object.entries(mobile?{home:"Главная",...links}:links).map(([id,text])=>
+ {Object.entries(mobile?mobileLinks:links).map(([id,text])=>
  <button key={id} className={mobile?undefined:"sector-nav-link"} aria-current={active===id?"page":undefined} onClick={()=>navigate(id)}>
  {text}{id==="profile"&&solved>0&&<small aria-label={"Пройдено: "+solved}>{solved}</small>}
  {!mobile&&active===id&&<motion.span className="sector-nav-indicator" layoutId="case-nav"/>}</button>)}</nav>;
@@ -61,7 +62,7 @@ export default function Header({tab,go,showAll,solved}){
  <header className="sector-header">
  <div className="sector-container sector-header-inner">
  <button className="sector-brand" onClick={()=>navigate("home")} aria-current={tab==="home"?"page":undefined}>
- <span className="sector-brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="11" height="14" rx="2.5" fill="currentColor" opacity="0.35" transform="rotate(-7 8.5 12)"/><rect x="9.5" y="4.5" width="11.5" height="14.5" rx="2.5" stroke="currentColor" strokeWidth="1.9" fill="none" transform="rotate(6 15.2 11.7)"/><path d="M12.5 9.8h5.5M12.5 13h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span><span className="sector-brand-copy"><span className="sector-brand-title">Тренажёр кейсов</span><span className="sector-brand-subtitle">Практикум разбора случаев</span></span></button>
+ <span className="sector-brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="11" height="14" rx="2.5" fill="currentColor" opacity="0.35" transform="rotate(-7 8.5 12)"/><rect x="9.5" y="4.5" width="11.5" height="14.5" rx="2.5" stroke="currentColor" strokeWidth="1.9" fill="none" transform="rotate(6 15.2 11.7)"/><path d="M12.5 9.8h5.5M12.5 13h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span><span className="sector-brand-copy"><span className="sector-brand-title">Тренажёр кейсов</span><span className="sector-brand-subtitle">Кейс-практикум</span></span></button>
  {nav(false)}
  <div className="sector-desktop-utils">
  <div className="sector-theme-wrap" ref={picker} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setList(false)}} onKeyDown={e=>{if(e.key==="Escape"){setList(false);picker.current.firstElementChild.focus()}}}>

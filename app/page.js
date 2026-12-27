@@ -11,6 +11,7 @@ import useCustomCases from "./lib/useCustomCases";
 import StudioView from "./components/StudioView";
 import WarmupView from "./components/WarmupView";
 import SessionSimulator from "./components/SessionSimulator";
+import ClinicalToolbox from "./components/ClinicalToolbox";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HomeView from "./components/HomeView";
@@ -97,6 +98,7 @@ export default function Page() {
         )}
         {studio.error && <p role="alert">Не удалось прочитать свои кейсы.</p>}
         {tab === "dialogue" && <SessionSimulator notify={notify} />}
+        {tab === "toolbox" && <ClinicalToolbox notify={notify} />}
         {tab === "studio" && <StudioView {...studio} openCase={openCase} />}
         {tab === "warmup" && <WarmupView bank={bank} openCase={openCase} />}
         {tab === "home" && (

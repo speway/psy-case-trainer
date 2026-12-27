@@ -14,6 +14,7 @@ export default function Footer({go,showDirection}){
  <div><h3>Практика</h3>
  <ul>
  <li><button onClick={()=>go("dialogue")}>Симулятор диалога</button></li>
+ <li><button onClick={()=>go("toolbox")}>Скрининг и SOAP</button></li>
  <li><button onClick={()=>showDirection("org")}>Оргпсихология</button></li>
  <li><button onClick={()=>showDirection("clin")}>Клиническая помощь</button></li>
  <li><button onClick={()=>go("profile")}>Личный профиль</button></li>
