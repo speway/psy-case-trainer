@@ -50,7 +50,12 @@
   margin-bottom: 32px;
 }
 @media (max-width: 900px) {
-  .entries,
+  .entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .entries > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .entries.tracks {
     grid-template-columns: 1fr;
   }
@@ -63,5 +68,13 @@
   }
   .lead {
     font-size: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .entries {
+    grid-template-columns: 1fr;
+  }
+  .entries > :last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }

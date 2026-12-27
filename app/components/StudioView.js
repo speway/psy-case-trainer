@@ -2,6 +2,7 @@ import { Step } from "./Motion";
 import { useState } from "react";
 import { tracks, priorities, limit, validatePack, validateCase } from "../lib/customCases";
 import { Facts } from "./Shared";
+import Icon from "./Icons";
 const blank = () => ({ short: "", title: "", prompt: "", dimension: "", checklist: "" });
 const fresh = () => ({
   title: "",
@@ -52,11 +53,14 @@ export default function StudioView({ custom, replace, openCase, bank }) {
       <label>
         {label}
         {Array.isArray(kind) ? (
-          <select {...props}>
-            {kind.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
+          <span className="select-wrap">
+            <select {...props}>
+              {kind.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+            <Icon name="down" size={18} />
+          </span>
         ) : kind ? (
           <textarea {...props} rows={3} />
         ) : (
@@ -122,10 +126,12 @@ export default function StudioView({ custom, replace, openCase, bank }) {
       </p>
       <section className="panel stack">
         <h2>Свои кейсы · {custom.length}</h2>
-        <label>
-          Импорт пакета .json
-          <input type="file" accept=".json" onChange={load} />
-        </label>
+        <div className="actions">
+          <label className="file-import secondary-button">
+            <span>Импорт пакета .json</span>
+            <input type="file" accept=".json" className="sr-only" onChange={load} />
+          </label>
+        </div>
         {custom.map((c) => (
           <div className="row" key={c.id}>
             <button className="link" onClick={() => openCase(bank.find((x) => x.id === c.id))}>

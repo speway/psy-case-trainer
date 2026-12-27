@@ -55,13 +55,16 @@ footer,
   .header-inner nav {
     display: none;
   }
+  .theme {
+    margin-left: auto;
+  }
   .menu-toggle {
     display: flex;
     min-width: 40px;
     min-height: 44px;
   }
   .header-cta {
-    margin-left: auto;
+    margin-left: 0;
   }
 }
 @media (max-width: 360px) {
@@ -100,6 +103,67 @@ footer,
 }
 .desk :is(input, select, textarea) {
   margin-top: 5px;
+}
+.desk .select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+}
+.desk .select-wrap select {
+  margin-top: 0;
+  height: 48px;
+  padding: 0 42px 0 14px;
+  line-height: 46px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.desk .select-wrap select::picker-icon {
+  display: none;
+}
+.desk .select-wrap svg {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.file-import {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  width: fit-content;
+  max-width: 100%;
+}
+.file-import:hover {
+  background: var(--sage);
+  color: var(--ink);
+  border-color: var(--green);
+}
+.file-import:focus-within {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.brand {
+  border-radius: 10px;
+  padding: 4px 8px;
+  margin-left: -8px;
 }
 .desk textarea,
 .review textarea {
@@ -215,9 +279,13 @@ body :is(.primary-button, .choice, .options button, .steps button):not(:disabled
   background: var(--ink);
   color: var(--paper);
 }
-body button[aria-expanded]:hover {
+body button[aria-expanded]:hover,
+body .brand:hover {
   background: transparent;
   color: var(--ink);
+}
+body .brand:hover b {
+  color: var(--green);
 }
 .protocol {
   display: none;
