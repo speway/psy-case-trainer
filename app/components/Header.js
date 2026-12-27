@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Sun, Moon, Contrast, Check, Menu, X, ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
 
-const links = {warmup:"Разминка",studio:"Конструктор",catalog:"Кейсы",guide:"Как работать",knowledge:"База знаний",sources:"Источники",profile:"Профиль"};
+const links = {dialogue:"Диалог",warmup:"Разминка",studio:"Конструктор",catalog:"Кейсы",guide:"Как работать",knowledge:"База знаний",sources:"Источники",profile:"Профиль"};
 const themes = {atelier:["Светлая",Sun],supervision:["Ночная",Moon],"high-contrast":["Высокий контраст",Contrast]};
 
 export default function Header({tab,go,showAll,solved}){

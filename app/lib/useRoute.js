@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 const tabs = [
   "home",
+  "dialogue",
   "studio",
   "warmup",
   "catalog",
